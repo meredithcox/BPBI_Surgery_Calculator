@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BPBI Predictor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 30px 40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+
+        h2, h4 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"], select {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 12px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        h3 {
+            text-align: center;
+            color: #333;
+            margin-top: 20px;
+        }
+
+        .ams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+    </style>
+    <script>
+        function validateForm() {
+            const age = document.forms["predictForm"]["DIAG_AGE"].value;
+            if (age && isNaN(age)) {
+                alert("Please enter a valid number for Age at Diagnosis.");
+                return false;
+            }
+            return true;
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h2>Brachial Plexus Birth Injury Reconstruction Risk Calculator</h2>
+        <p>This tool estimates the likelihood that a patient with brachial plexus birth injury (BPBI) will require nerve reconstruction based on clinical and demographic information entered below. It was developed using data from patients treated at Duke University and is intended to illustrate how predictive modeling can support early clinical decision-making.</p>
+        <form name="predictForm" action="/predict" method="post" onsubmit="return validateForm()">
+            
+            <div class="form-group">
+                <label>Age at Diagnosis (months):</label>
+                <input type="text" name="DIAG_AGE" placeholder="e.g., 3" required >
+            </div>
+
+            <div class="form-group">
+                <label>BMI at Birth:</label>
+                <input type="text" name="earliest.ORIGINAL_BMI" placeholder="e.g., 14.5" required>
+            </div>
+
+            <div class="form-group">
+                <label>Sex:</label>
+                <select name="RAW_SEX">
+                    <option value="" selected disabled>Select Sex</option>
+                    <option value="1">Male</option>
+                    <option value="0">Female</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Elixhauser Score:</label>
+                <input type="text" name="ELIXHAUSER" placeholder="e.g., 2">
+            </div>
+
+            <div class="form-group">
+                <label>Laterality:</label>
+                <select name="laterality_right">
+                    <option value="" selected disabled>Select Side</option>
+                    <option value="1">Right</option>
+                    <option value="0">Left</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Horner's Syndrome:</label>
+                <select name="horners">
+                    <option value="" selected disabled>Select Option</option>
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Area Deprivation Index (ADI):</label>
+                <input type="text" name="ADI_NATRANK" placeholder="e.g., 45">
+            </div>
+
+            <h4>Active Movement Scale Scores</h4>
+            <div class="ams-grid">
+                <input type="text" name="Shoulder abduction" placeholder="Shoulder Abduction">
+                <input type="text" name="Shoulder adduction" placeholder="Shoulder Adduction">
+                <input type="text" name="Shoulder external rotation" placeholder="Shoulder External Rotation">
+                <input type="text" name="Shoulder internal rotation" placeholder="Shoulder Internal Rotation">
+                <input type="text" name="Shoulder flexion" placeholder="Shoulder Flexion">
+                <input type="text" name="Elbow flexion" placeholder="Elbow Flexion">
+                <input type="text" name="Elbow extension" placeholder="Elbow Extension">
+                <input type="text" name="Forearm pronation" placeholder="Forearm Pronation">
+                <input type="text" name="Forearm supination" placeholder="Forearm Supination">
+                <input type="text" name="Wrist flexion" placeholder="Wrist Flexion">
+                <input type="text" name="Wrist extension" placeholder="Wrist Extension">
+                <input type="text" name="Finger flexion" placeholder="Finger Flexion">
+                <input type="text" name="Finger extension" placeholder="Finger Extension">
+                <input type="text" name="Thumb flexion" placeholder="Thumb Flexion">
+                <input type="text" name="Thumb extension" placeholder="Thumb Extension">
+            </div>
+
+            <button type="submit">Predict</button>
+        </form>
+
+        {% if prediction_text %}
+            <h3>{{ prediction_text }}</h3>
+            <p>This tool is intended for use by healthcare professionals only. It is provided for research and educational purposes and should not be used as the sole basis for clinical judgment or treatment decisions. The predictions are generated by a statistical model trained on historical data and may not accurately represent individual patient outcomes. Clinical expertise should always guide patient care.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
